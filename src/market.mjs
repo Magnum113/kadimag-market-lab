@@ -22,10 +22,10 @@ export function grade(prices,predictions){
  return {...p,end,actual,brier:(p.up-actual)**2};
  });
 }
-export async function predict(provider, prices){
+export async function predict(provider, prices, expectedAccountId){
  const last=prices.at(-1),cutoff=last[0]+H;
  const candles=prices.slice(-60);
- const result=await provider.generate({kind:'summary',instructions:'You are a probability forecaster. BTC/USDT spot, Bybit, UTC, 4h. Only completed candles, fields [open timestamp ms,open,high,low,close,volume BTC]. Return exactly JSON {"up":0.5,"reason":"..."} with your probability in [0,1] of the NEXT close strictly exceeding the last. Brief evidence and uncertainty in Russian in 1-2 sentences, <=300 characters. No trading instructions. No external data or invented news.',input:JSON.stringify(candles)});
+ const result=await provider.generate({expectedAccountId,kind:'summary',instructions:'You are a probability forecaster. BTC/USDT spot, Bybit, UTC, 4h. Only completed candles, fields [open timestamp ms,open,high,low,close,volume BTC]. Return exactly JSON {"up":0.5,"reason":"..."} with your probability in [0,1] of the NEXT close strictly exceeding the last. Brief evidence and uncertainty in Russian in 1-2 sentences, <=300 characters. No trading instructions. No external data or invented news.',input:JSON.stringify(candles)});
  if(result.model!==model||Date.now()>=cutoff+H)throw Error('expired');
  return {cutoff,close:last[4],target:cutoff+H,issued:Date.now(),model,version:1,...parse(result.text)};
 }

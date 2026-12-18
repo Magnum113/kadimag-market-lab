@@ -727,7 +727,7 @@ export function createAssistantProvider(options: AssistantProviderOptions) {
         .update(pending.verifier)
         .digest('base64url'),
     });
-    if (dynamic) params.set('agent_name_hint', appName);
+    if (dynamic && pending.clientId === BOOTSTRAP_CLIENT) params.set('agent_name_hint', appName);
     return `${AUTH}/api/accounts/authorize?${params}`;
   }
   function validateBinding(binding: unknown) {
@@ -1036,6 +1036,7 @@ export function createAssistantProvider(options: AssistantProviderOptions) {
             ? state.registrations().map((registration) => ({
                 id: registration.id,
                 label: registration.label ?? appName,
+                hasAccount: storedAccounts.some((account) => account.clientId === registration.clientId),
                 status: registration.subject
                   ? ('connected' as const)
                   : ('registered' as const),
@@ -1565,7 +1566,8 @@ export function createAssistantProvider(options: AssistantProviderOptions) {
       } finally {
         state.db.close();
       }
-      if (!id) throw new AssistantProviderError('auth_required');
+      if (!id || (input.expectedAccountId && input.expectedAccountId !== id))
+        throw new AssistantProviderError('auth_required');
       const account = await bearer(id); // Capture this account for the entire operation, including concurrent switches.
       const catalog = await json(`${API}/models`, {
         headers: { Authorization: `Bearer ${account.accessToken}` },

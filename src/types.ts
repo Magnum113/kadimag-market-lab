@@ -17,6 +17,7 @@ export interface AssistantProviderStatus {
   registrations?: Array<{
     id: string;
     label: string;
+    hasAccount?: boolean;
     status: "registered" | "connected";
   }>;
 }
@@ -25,6 +26,7 @@ export interface AssistantGenerationInput {
   instructions: string;
   input: string;
   signal?: AbortSignal;
+  expectedAccountId?: string;
 }
 export interface AssistantGenerationResult {
   text: string;

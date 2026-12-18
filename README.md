@@ -7,15 +7,31 @@ No exchange account, API key, trading permission or website required.
 
 ## Local use
 
-Run `npm test`, then `npm run lab -- login`. Open the printed loopback address
-on that computer and approve the official ChatGPT connection. Run
-`npm run lab -- status`, then `npm run lab -- forecast`. Repeat at 00:02,
-04:02, 08:02, 12:02, 16:02 and 20:02 UTC using a single serialized scheduler.
-For instance use `flock -n` on Linux. Use `npm run lab -- history` to print
-the local JSON journal. Each invocation grades previous calls and creates at
-most one prediction per candle. A late start predicts the remaining part of
-the current interval. Compare issued and cutoff times before scoring results.
-There is no historical generation of missed predictions.
+Run `npm test`, then `npm run lab -- login`. In your browser, open the printed
+loopback address and choose **Continue with ChatGPT**. A saved account can be
+selected, reauthorized, or disconnected. Adding or switching accounts pauses
+the scheduled worker until you explicitly opt in for that account.
+The settings page never receives your password, and opens only on the same
+host. Keep the helper active on your own logged-in machine.
+
+For unattended local scheduling, run `npm run lab -- tick` once a minute with
+a single serialized scheduler. It runs only in the first 12 minutes after a
+completed UTC 4-hour interval, only with the selected account's permission,
+and attempts inference at most once per cycle. A sleeping host can miss an
+interval. Run `npm run lab -- status` for connection status,
+`npm run lab -- forecast` for a manual forecast, and
+`npm run lab -- history` for the local JSON journal.
+A late start predicts the remaining part of that interval. Compare issued
+and cutoff times before scoring results. There is no historical generation
+of missed predictions.
+
+Optionally, `tick` can send its last 300 explicitly allowlisted forecast
+records to a private, preconfigured write-only SSH sink. Provide
+`LAB_UPLOAD_TARGET`, `LAB_UPLOAD_HOSTS` (pinned host keys) and
+`LAB_UPLOAD_KEY` (dedicated key restricted to the receiver command
+`forecast`). The receiver must validate the payload and reply
+`forecast journal accepted`. This feature never uploads credentials,
+account labels or identity, the credentials database, or settings.
 
 Each request sends the most recent 60 closed four-hour Bybit spot candles
 (UTC, open, high, low, close, BTC volume) and a fixed Russian-answer instruction
@@ -28,6 +44,9 @@ The client requires chatgpt.tokens.use.direct. There is no billing fallback.
 ## Personal VM
 
 Follow https://developers.openai.com/siwc/token-sharing-open-source/self-hosted-vms .
+Use this flow only on a supported host. On a host where OpenAI access is
+regional-restricted, keep inference on an eligible local machine; do not
+transfer credentials or attempt to change the host location by relay.
 Set LAB_DIR to an absolute, private 0700 directory on each host (default
 ~/.local/share/kadimag-market-lab). Keep credentials outside checkout and
 web roots. Secrets use local encryption with a filesystem key, so protect
