@@ -42,7 +42,9 @@ function upload(payload) {
  const key=process.env.LAB_UPLOAD_KEY, knownHosts=process.env.LAB_UPLOAD_HOSTS, target=process.env.LAB_UPLOAD_TARGET;
  if(!key||!knownHosts||!target)return false;
  if(!/^[a-z0-9][a-z0-9_-]*@[a-z0-9][a-z0-9.-]*$/i.test(target))throw Error('bad_upload_target');
- const bind=spawnSync('/usr/sbin/ipconfig',['getifaddr','en0'],{encoding:'utf8'}).stdout?.trim();
+ const iface=process.env.LAB_UPLOAD_INTERFACE;
+ if(iface&&!/^[a-z][a-z0-9]{0,15}$/i.test(iface))throw Error('bad_upload_interface');
+ const bind=iface?spawnSync('/usr/sbin/ipconfig',['getifaddr',iface],{encoding:'utf8',timeout:3000}).stdout?.trim():null;
  const ip=/^\d{1,3}(?:\.\d{1,3}){3}$/.test(bind||'')?['-b',bind]:[];
  const r=spawnSync('/usr/bin/ssh',['-F','/dev/null',...ip,'-i',key,'-o','IdentitiesOnly=yes','-o','UserKnownHostsFile='+knownHosts,'-o','StrictHostKeyChecking=yes','-o','BatchMode=yes','-o','ConnectTimeout=8',target,'forecast'],{input:payload,encoding:'utf8',timeout:15_000});
  if(r.status!==0||r.stdout?.trim()!=='forecast journal accepted')throw Error('publish_failed');

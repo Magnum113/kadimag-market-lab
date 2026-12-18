@@ -29,7 +29,10 @@ Optionally, `tick` can send its last 300 explicitly allowlisted forecast
 records to a private, preconfigured write-only SSH sink. Provide
 `LAB_UPLOAD_TARGET`, `LAB_UPLOAD_HOSTS` (pinned host keys) and
 `LAB_UPLOAD_KEY` (dedicated key restricted to the receiver command
-`forecast`). The receiver must validate the payload and reply
+`forecast`). On a multi-homed macOS host, set optional
+`LAB_UPLOAD_INTERFACE` to an interface name (for example `en0`); the
+uploader resolves its current IPv4 address, falling back to default routing
+if that interface has no IPv4 address. The receiver must validate the payload and reply
 `forecast journal accepted`. This feature never uploads credentials,
 account labels or identity, the credentials database, or settings.
 
