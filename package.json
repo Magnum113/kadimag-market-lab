@@ -1,0 +1,1 @@
+{"name":"kadimag-market-lab","version":"1.0.0","license":"MIT","private":true,"type":"module","engines":{"node":">=22.18.0"},"scripts":{"lab":"node --experimental-strip-types src/main.mjs","test":"node --test"}}
