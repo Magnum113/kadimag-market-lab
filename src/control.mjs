@@ -72,6 +72,7 @@ export function controls({
     },
     finished(success) {
       pending = null;
+      nextAction = 0;
       errorUntil = 0;
       if (!success) failed();
     },
@@ -96,13 +97,24 @@ export function controls({
           url.password
         )
           return 'failed';
-        pending = { state, expiresAt: previous?.expiresAt || now() + 600000 };
-        try {
-          if (await open(url.href)) return 'waiting';
-        } catch {}
-        pending = null;
-        failed();
-        return 'failed';
+        const attempt = {
+          state,
+          expiresAt: previous?.expiresAt || now() + 600000,
+        };
+        pending = attempt;
+        // A cold browser can take longer than the relay timeout. Acknowledge
+        // locally queued work now, then report launch errors on the next poll.
+        const launchFailure = () => {
+          if (pending !== attempt) return;
+          pending = null;
+          failed();
+        };
+        Promise.resolve()
+          .then(() => open(url.href))
+          .then((opened) => {
+            if (!opened) launchFailure();
+          }, launchFailure);
+        return 'waiting';
       }
       const enable = action === 'enable';
       if (status() !== (enable ? 'paused' : 'active')) return 'failed';

@@ -144,3 +144,32 @@ test('actual provider requests a local PKCE callback and handles declined consen
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('cold launch never blocks SSH or replaces a completed sign-in with a late error', async () => {
+  let finish,
+    now = 0;
+  const control = controls({
+    provider: {
+      getPendingSignIn: () => null,
+      beginSignIn: () => auth,
+      status: () => ({ status: 'ready', activeAccountId: 'one' }),
+    },
+    open: () =>
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+    getEnabled: () => null,
+    now: () => now,
+  });
+  assert.equal(await control.run('connect'), 'waiting');
+  assert.equal(await control.run('status'), 'waiting');
+  control.finished(true);
+  finish(false);
+  await new Promise(setImmediate);
+  assert.equal(await control.run('status'), 'paused');
+  now += 20000;
+  assert.equal(await control.run('connect'), 'waiting');
+  finish(false);
+  await new Promise(setImmediate);
+  assert.equal(await control.run('status'), 'failed');
+});
