@@ -73,3 +73,21 @@ the host and backups too. Never share credentials or publish your journal.
 The provider module is adapted from the MIT-licensed
 [Workout AI](https://github.com/Magnum113/kadimag-workout-ai) and uses an
 independent client registration, secret store, and app identity.
+
+## Optional paired dashboard on macOS
+
+An opt-in private dashboard can request sign-in on the Mac that runs the
+listener. Set `LAB_CONTROL_TARGET` on that listener only, using an SSH user
+and host. The dedicated `market-control` key in LAB_DIR must be restricted
+to a forced command, with all forwarding disabled and the host pinned in
+`upload-known-hosts`. Leave this unset for standalone use.
+
+The relay sends one of `status`, `connect`, `enable`, or `pause` and the
+current Unix timestamp in milliseconds on one line. The agent replies with
+a fixed status word. No login URLs, identity, authorization codes, or tokens
+are sent over this channel. Sign-in opens OpenAI in the default browser on
+the Mac. Only that Mac receives the OAuth callback. The browser then returns
+to the private dashboard, where forecasts can be requested. Confirm changes
+to scheduling in the native Mac dialog. Local account settings remain
+available independently. A sleeping or disconnected Mac cannot receive
+commands. No requests are queued for later execution.

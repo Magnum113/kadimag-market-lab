@@ -4,7 +4,7 @@ import {randomBytes} from 'node:crypto';
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const statusText = {'ready':'Подключён','auth_required':'Нужно войти снова','unavailable':'Временно недоступен','not_configured':'Не подключён'};
 
-export function settingsServer({provider, getEnabled, setEnabled, port=8796}) {
+export function settingsServer({provider, getEnabled, setEnabled, control, port=8796}) {
   const host='127.0.0.1:'+port, origin='http://'+host;
   const token=randomBytes(24).toString('hex'), actions='/settings/'+token+'/';
   const form=(action,label)=>'<form method="post" action="'+esc(actions+action)+'"><button>'+esc(label)+'</button></form>';
@@ -39,9 +39,16 @@ export function settingsServer({provider, getEnabled, setEnabled, port=8796}) {
       if(req.method==='GET' && req.url==='/') return page();
       if(req.method==='GET' && req.url==='/connected') return page('Аккаунт подключён. Чтобы расходовать его лимит, отдельно включи прогнозы.');
       if(req.method==='GET' && req.url?.startsWith('/auth/callback?') && req.url.length<=8192) {
-        await provider.finishSignIn(origin+req.url);
-        setEnabled(null);
-        return relative('/connected');
+        const remote=control?.matches(origin+req.url);
+        try{
+          await provider.finishSignIn(origin+req.url);
+          setEnabled(null);
+          if(remote)control.finished(true);
+        }catch(error){
+          if(!remote)throw error;
+          control.finished(false);
+        }
+        return relative(remote?'https://kadimag.ru/me/trading#astra':'/connected');
       }
       if(req.method!=='POST' || req.headers.origin!==origin || !req.url?.startsWith(actions)){
         res.writeHead(403); return res.end();

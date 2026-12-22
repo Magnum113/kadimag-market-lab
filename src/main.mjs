@@ -1,3 +1,4 @@
+import {controls,connectDashboard} from './control.mjs';
 import {createAssistantProvider} from './provider.ts';
 import {bars,model,predict,grade} from './market.mjs';
 import {homedir} from 'node:os';
@@ -25,7 +26,11 @@ function setEnabled(value){
 }
 function login(){
  if(vm)throw Error('local_signin_only');
- settingsServer({provider,getEnabled,setEnabled}).listen(8796,'127.0.0.1',()=>console.log('http://127.0.0.1:8796'));
+ const control=controls({provider,getEnabled,setEnabled});
+ settingsServer({provider,getEnabled,setEnabled,control}).listen(8796,'127.0.0.1',()=>{
+  console.log('http://127.0.0.1:8796');
+  connectDashboard(dir,control);
+ });
 }
 async function forecast(window,expectedAccountId){
  const series=await bars();
