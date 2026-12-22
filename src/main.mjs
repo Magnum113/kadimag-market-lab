@@ -1,3 +1,4 @@
+import {pairedTransfer} from './handoff.mjs';
 import {controls,connectDashboard} from './control.mjs';
 import {createAssistantProvider} from './provider.ts';
 import {bars,model,predict,grade} from './market.mjs';
@@ -27,7 +28,7 @@ function setEnabled(value){
 function login(){
  if(vm)throw Error('local_signin_only');
  const control=controls({provider,getEnabled,setEnabled});
- settingsServer({provider,getEnabled,setEnabled,control}).listen(8796,'127.0.0.1',()=>{
+ settingsServer({provider,getEnabled,setEnabled,control,handoff:pairedTransfer(dir,provider)}).listen(8796,'127.0.0.1',()=>{
   console.log('http://127.0.0.1:8796');
   connectDashboard(dir,control);
  });

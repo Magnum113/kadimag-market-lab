@@ -91,3 +91,23 @@ to the private dashboard, where forecasts can be requested. Confirm changes
 to scheduling in the native Mac dialog. Local account settings remain
 available independently. A sleeping or disconnected Mac cannot receive
 commands. No requests are queued for later execution.
+
+## Server worker
+
+The optional `vmWorker` in `src/vm.mjs` uses the same provider, model, input
+validation and grading logic on a personal self-hosted VM. Run the worker
+under a dedicated user with private storage. Serialize jobs with a lock.
+Enable the selected account explicitly. Call `run()` between one and twelve
+minutes after each UTC four-hour close. A saved attempt prevents repeating
+inference for that candle. A single initial check can use `run({initial:true})`.
+It records its true issue time and never recreates earlier periods.
+Only the reduced dashboard file is suitable for the owner's private website.
+
+For subsequent account changes, an installation can pin its previously
+prepared host ID as `LAB_PAIRED_HOST_ID` in the local login helper. Only a
+dashboard-initiated OAuth flow then transfers a new registration over a
+separate restricted SSH key, `market-pair`, to the same pinned SSH destination.
+The receiver must import it into the prepared VM store and refresh the
+selected registration before returning the SHA-256 receipt. Failed imports
+stay on hold. The new registration needs fresh scheduling consent. The
+original local scheduler must stay disabled in this configuration.
